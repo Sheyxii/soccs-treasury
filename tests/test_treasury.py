@@ -244,6 +244,20 @@ def test_members_budget_policy_forms(client,records):
     assert 'Academic year and fee policy saved' in response.text
 
 
+@pytest.mark.parametrize('submitted_name', [None, '2030-2031'])
+def test_academic_year_generated_from_dates(app, client, submitted_name):
+    login(client)
+    data = dict(fee=250, starts_on='2028-08-01', ends_on='2029-07-31',
+                soccs_percent=40, ituh_percent=30, css_percent=30)
+    if submitted_name is not None:
+        data['name'] = submitted_name
+    response = post(client, '/settings', data, '/settings')
+    assert 'Academic year and fee policy saved' in response.text
+    with app.app_context():
+        year = db.session.scalar(db.select(AcademicYear))
+        assert year.name == '2028-2029'
+
+
 def test_decimal_nonfinite_form_rejected(client,records):
     login(client)
     page=client.get('/transactions/new/Income')

@@ -1,5 +1,20 @@
 /* Local-only enhancements; the server remains authoritative for all validation. */
 
+/* Academic year labels follow the selected collection dates. */
+document.querySelectorAll('[data-academic-year]').forEach(input => {
+  const start = input.form.querySelector('[name="starts_on"]');
+  const end = input.form.querySelector('[name="ends_on"]');
+  const update = () => {
+    input.value = start.value && end.value
+      ? `${start.value.split('-')[0]}-${end.value.split('-')[0]}` : '';
+  };
+  [start, end].forEach(date => {
+    date.addEventListener('input', update);
+    date.addEventListener('change', update);
+  });
+  update();
+});
+
 /* Sign-in page: password recovery dialog and show/hide password. */
 const recoveryDialog = document.getElementById('password-recovery');
 document.querySelector('.login-forgot')?.addEventListener('click', () => recoveryDialog?.showModal());

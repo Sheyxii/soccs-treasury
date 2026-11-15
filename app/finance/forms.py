@@ -71,13 +71,19 @@ class CategoryForm(FlaskForm):
 
 
 class YearForm(BudgetForm):
-    name = StringField('Academic year', validators=[InputRequired(), Regexp(r'^20\d{2}-20\d{2}$', message='Use YYYY-YYYY, for example 2026-2027.')])
+    name = StringField('Academic year', render_kw={'readonly': True, 'data-academic-year': '',
+                                                 'placeholder': 'Generated from start and end dates'})
     kind = None
     fee = DecimalField('Annual membership fee (PHP)', default=250, places=None, validators=AMOUNT)
     soccs_percent = DecimalField('SOCCS share (%)', default=40, places=None, validators=[InputRequired(), cents, NumberRange(0, 100)])
     ituh_percent = DecimalField('ITUH share (%)', default=30, places=None, validators=[InputRequired(), cents, NumberRange(0, 100)])
     css_percent = DecimalField('CSS share (%)', default=30, places=None, validators=[InputRequired(), cents, NumberRange(0, 100)])
     submit = SubmitField('Save academic year')
+
+    def validate(self, extra_validators=None):
+        self.name.data = (f'{self.starts_on.data.year:04d}-{self.ends_on.data.year:04d}'
+                          if self.starts_on.data and self.ends_on.data else '')
+        return super().validate(extra_validators=extra_validators)
 
 
 class ConfirmForm(FlaskForm):
