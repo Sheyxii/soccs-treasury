@@ -3,7 +3,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from flask import abort
 from app.extensions import db
-from app.models import (AcademicYear, Member, BudgetCategory, Transaction, Payment,
+from app.models import (AcademicYear, Member, Budget, BudgetCategory, Transaction, Payment,
                         Receipt, Income, Expense, OfficePolicy, record_audit, utcnow)
 
 
@@ -188,3 +188,17 @@ def totals(start=None, end=None):
     soccs = query(Income, Income.soccs_share)
     expenses = query(Expense, Expense.amount)
     return dict(gross=gross, soccs=soccs, sub=gross-soccs, ituh=query(Income, Income.ituh_share), css=query(Income, Income.css_share), expenses=expenses, balance=soccs-expenses)
+
+
+def get_available_budget_funds(exclude_budget_id=None):
+    """Lifetime SOCCS cash less unspent commitments of active budgets.
+
+    Exclude the entire edited budget, then compare its proposed remaining
+    commitment (including unchanged categories) with this amount.
+    """
+    stmt = db.select(Budget).where(Budget.active.is_(True))
+    if exclude_budget_id is not None:
+        stmt = stmt.where(Budget.id != exclude_budget_id)
+    committed = sum((max(b.remaining, Decimal('0.00'))
+                     for b in db.session.scalars(stmt)), Decimal('0.00'))
+    return totals()['balance'] - committed

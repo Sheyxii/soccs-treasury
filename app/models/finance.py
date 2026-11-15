@@ -47,6 +47,18 @@ class Budget(db.Model):
     categories = db.relationship('BudgetCategory', back_populates='budget', order_by='BudgetCategory.id')
     __table_args__ = (db.CheckConstraint('ends_on >= starts_on', name='budget_dates'),)
 
+    @property
+    def allocated(self):
+        return sum((c.allocated for c in self.categories), Decimal('0.00'))
+
+    @property
+    def spent(self):
+        return sum((c.spent for c in self.categories), Decimal('0.00'))
+
+    @property
+    def remaining(self):
+        return self.allocated - self.spent
+
 
 class BudgetCategory(db.Model):
     __tablename__ = 'budget_categories'
@@ -56,7 +68,7 @@ class BudgetCategory(db.Model):
     allocated = db.Column(db.Numeric(12, 2), nullable=False)
     budget = db.relationship('Budget', back_populates='categories')
     __table_args__ = (db.UniqueConstraint('budget_id', 'name', name='uq_budget_category'),
-                      db.CheckConstraint('allocated > 0', name='positive_allocation'))
+                      db.CheckConstraint('allocated >= 0', name='positive_allocation'))
 
     @property
     def spent(self):

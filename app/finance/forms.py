@@ -66,7 +66,8 @@ class BudgetForm(FlaskForm):
 
 class CategoryForm(FlaskForm):
     name = StringField('Category name', validators=[InputRequired(), Length(min=2, max=80)])
-    allocated = DecimalField('Allocation (PHP)', places=None, validators=AMOUNT)
+    allocated = DecimalField('Allocation (PHP)', places=None,
+                             validators=[InputRequired(), cents, NumberRange(min=Decimal('0'), max=Decimal('9999999999.99'))])
     submit = SubmitField('Save category')
 
 

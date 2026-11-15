@@ -75,6 +75,13 @@ def office(app, tmp_path):
     member_data = dict(student_number='2026-9001', full_name='Blackbox Student',
                        program='IT', year_level='1', section='A', contact='', active='y')
     member = created_path(send(treasurer, '/members/new', member_data, follow=False), '/members')
+    # Fund allocations with prior-period SOCCS income. Period report assertions
+    # below continue to describe only the transactions under test.
+    opening_day = (datetime.fromisoformat(start).date() - timedelta(days=1)).isoformat()
+    funding = send(treasurer, '/transactions/new/Income', dict(
+        amount='1000', occurred_on=opening_day, method='Cash', reference='',
+        description='Prior-period water collections'), follow=False)
+    created_path(funding, '/transactions')
     budget = created_path(send(treasurer, '/budgets/new', dict(
         name='Blackbox Event', kind='Event', starts_on=start, ends_on=end), follow=False), '/budgets')
     assert 'Budget category saved.' in send(treasurer, budget + '/categories',

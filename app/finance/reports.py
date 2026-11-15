@@ -10,7 +10,7 @@ from app.extensions import db
 from app.models import Member, AcademicYear, Payment, Budget, BudgetCategory, Transaction, Income, Expense
 from app.finance import bp
 from app.finance.routes import allow
-from app.finance.services import today, totals, current_year
+from app.finance.services import today, totals, current_year, get_available_budget_funds
 
 
 def dashboard_data():
@@ -97,7 +97,7 @@ def report_data():
 @bp.get('/reports')
 @allow('reports.view')
 def reports():
-    return render_template('finance/reports.html', **report_data())
+    return render_template('finance/reports.html', available_funds=get_available_budget_funds(), **report_data())
 
 
 def csv_safe(value):

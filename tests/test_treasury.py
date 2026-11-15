@@ -232,7 +232,10 @@ def test_http_collection_review_receipt_and_report(app,client,records):
     assert 'Verified by' in result.text
 
 
-def test_members_budget_policy_forms(client,records):
+def test_members_budget_policy_forms(app,client,records):
+    with app.app_context():
+        submit(kind='Income', amount=6000)
+        db.session.commit()
     login(client)
     response=post(client,'/members/new',dict(student_number='2026-9999',full_name='Another Student',program='CS',year_level=2,section='B',contact='',active='y'),'/members/new')
     assert 'Another Student' in response.text
@@ -473,6 +476,8 @@ def test_login_pauses_after_repeated_wrong_passwords(app, client):
 def test_close_and_reopen_budget(app, client, records):
     login(client)
     with app.app_context():
+        submit(kind='Income', amount=1000)
+        db.session.commit()
         budget_id = db.session.get(BudgetCategory, records['category_id']).budget_id
     page = post(client, f'/budgets/{budget_id}/status', {}, f'/budgets/{budget_id}')
     assert 'was closed' in page.text
