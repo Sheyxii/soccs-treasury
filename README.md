@@ -127,9 +127,14 @@ The same code can be put on a server without changes; only .env differs.
 6. **Reports:** select dates and optional budget scope; export CSV or use the browser's
    Print / Save PDF. Budget filters restrict expenses; income remains organization-wide
    and is labeled accordingly. Annual membership counts use the selected academic
-   year, independently of the financial date filter.
+   year, independently of the financial date filter, but use the current active
+   student list rather than a historical enrollment roster.
 7. **Receipts:** open an approved payment and select View receipt. Receipts retain
    the student's identity as recorded at payment time.
+
+See [Academic-year management](docs/academic-year-management.md) for editing and
+deleting unused years, the year-end student review workflow, and current scaling
+and historical-enrollment limitations.
 
 ## Backups and recovery
 
