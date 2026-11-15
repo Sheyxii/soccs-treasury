@@ -425,3 +425,10 @@ a.budget-preview-row:hover{background:var(--seal-tint)}
 .login-card .form-control{background-color:var(--aubergine-2);border-color:#5e3a66}
 .login-recovery{background:var(--aubergine);border-color:var(--aubergine-rule)}
 }
+
+/* Sign-out confirmation stays centered above the workspace. */
+.sign-out-dialog{width:min(420px,calc(100% - 32px));padding:28px;border:1px solid #e4dbea;border-radius:16px;background:#fff;color:#291a36;box-shadow:0 24px 64px #24102e33}
+.sign-out-dialog::backdrop{background:rgb(24 10 31 / 55%)}
+.sign-out-dialog h2{font-size:1.25rem;margin:0 0 12px}
+.sign-out-dialog p{margin:0 0 24px}
+.sign-out-dialog .form-actions{justify-content:flex-end;margin:0}

@@ -1,5 +1,10 @@
 /* Local-only enhancements; the server remains authoritative for all validation. */
 
+/* Confirm sign-out; Cancel or Escape keeps the current session open. */
+const signOutDialog = document.getElementById('sign-out-confirmation');
+document.querySelector('[data-sign-out]')?.addEventListener('click', () => signOutDialog?.showModal());
+document.querySelector('[data-cancel-sign-out]')?.addEventListener('click', () => signOutDialog?.close());
+
 /* Academic year labels follow the selected collection dates. */
 document.querySelectorAll('[data-academic-year]').forEach(input => {
   const start = input.form.querySelector('[name="starts_on"]');
